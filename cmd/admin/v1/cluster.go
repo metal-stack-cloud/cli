@@ -222,7 +222,7 @@ func (c *cluster) kubeconfig(args []string) error {
 		rawKubeconfig = []byte(resp.Msg.Kubeconfig)
 	}
 
-	kubeconfig, err := kubernetes.NewKubeconfigFromRaw(c.c.Fs, c.c.In, c.c.Out, rawKubeconfig, nil, c.c.GetProject(), id) // FIXME: reverse lookup project name
+	kubeconfig, err := kubernetes.NewKubeconfigFromRaw(c.c.Fs, c.c.In, c.c.Out, rawKubeconfig, nil, c.c.GetProject(), id, accessLevel) // FIXME: reverse lookup project name
 	if err != nil {
 		return err
 	}

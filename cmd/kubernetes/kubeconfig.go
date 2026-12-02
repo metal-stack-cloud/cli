@@ -31,7 +31,7 @@ type Kubeconfig struct {
 	ContextName string
 }
 
-func NewKubeconfigFromRaw(fs afero.Fs, in io.Reader, out io.Writer, raw []byte, projectName *string, projectid, clusterid string) (*Kubeconfig, error) {
+func NewKubeconfigFromRaw(fs afero.Fs, in io.Reader, out io.Writer, raw []byte, projectName *string, projectid, clusterid string, accessLevel string) (*Kubeconfig, error) {
 	path := os.Getenv(clientcmd.RecommendedConfigPathEnvVar)
 	if userPath := viper.GetString("kubeconfig"); userPath != "" {
 		path = userPath
@@ -146,7 +146,7 @@ func NewKubeconfigFromRaw(fs afero.Fs, in io.Reader, out io.Writer, raw []byte, 
 		currentConfig.AuthInfos[contextName] = &api.AuthInfo{
 			Exec: &api.ExecConfig{
 				Command:         metalcli,
-				Args:            []string{"cluster", "exec-config", "-p", projectid, clusterid},
+				Args:            []string{"cluster", "exec-config", "-p", projectid, "--access-level", accessLevel, clusterid},
 				APIVersion:      "client.authentication.k8s.io/v1",
 				InteractiveMode: api.IfAvailableExecInteractiveMode,
 			},

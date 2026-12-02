@@ -9,6 +9,7 @@ metal cluster exec-config [flags]
 ### Options
 
 ```
+      --access-level string   access level for the kubeconfig. One of "admin" or "viewer" (default "viewer")
       --expiration duration   kubeconfig will expire after given time (default 8h0m0s)
   -h, --help                  help for exec-config
   -p, --project string        the project in which the cluster resides for which to get the kubeconfig for
