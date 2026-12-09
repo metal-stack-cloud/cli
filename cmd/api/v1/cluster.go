@@ -140,9 +140,10 @@ func newClusterCmd(c *config.Config) *cobra.Command {
 
 	execConfigCmd.Flags().StringP("project", "p", "", "the project in which the cluster resides for which to get the kubeconfig for")
 	execConfigCmd.Flags().DurationP("expiration", "", 8*time.Hour, "kubeconfig will expire after given time")
+	execConfigCmd.Flags().String("access-level", config.AccessLevelViewer, `access level for the kubeconfig. One of "admin" or "viewer"`)
 
 	genericcli.Must(execConfigCmd.RegisterFlagCompletionFunc("project", c.Completion.ProjectListCompletion))
-
+	genericcli.Must(execConfigCmd.RegisterFlagCompletionFunc("access-level", cobra.FixedCompletions(config.AccessLevels, cobra.ShellCompDirectiveNoFileComp)))
 	// cluster monitoring
 
 	monitoringCmd := &cobra.Command{
@@ -589,7 +590,7 @@ func (c *cluster) kubeconfig(args []string) error {
 		rawKubeconfig = []byte(resp.Msg.Kubeconfig)
 	}
 
-	kubeconfig, err := kubernetes.NewKubeconfigFromRaw(c.c.Fs, c.c.In, c.c.Out, rawKubeconfig, &project, project, id)
+	kubeconfig, err := kubernetes.NewKubeconfigFromRaw(c.c.Fs, c.c.In, c.c.Out, rawKubeconfig, &project, project, id, accessLevel)
 	if err != nil {
 		return err
 	}
@@ -629,20 +630,36 @@ func (c *cluster) execConfig(args []string) error {
 		_ = ec.Clean(id)
 	}
 	if creds == nil {
-		req := &apiv1.ClusterServiceGetCredentialsRequest{
-			Uuid:       id,
-			Project:    c.c.GetProject(),
-			Expiration: durationpb.New(viper.GetDuration("expiration")),
-		}
+		accessLevel := viper.GetString("access-level")
+		var rawKubeconfig string
 
-		resp, err := c.c.Client.Apiv1().Cluster().GetCredentials(ctx, connect.NewRequest(req))
-		if err != nil {
-			return fmt.Errorf("failed to get cluster credentials: %w", err)
+		switch accessLevel {
+		case config.AccessLevelAdmin:
+			resp, err := c.c.Client.Apiv1().Cluster().GetAdminKubeconfig(ctx, connect.NewRequest(&apiv1.ClusterServiceGetAdminKubeconfigRequest{
+				Uuid:       id,
+				Project:    c.c.GetProject(),
+				Expiration: durationpb.New(viper.GetDuration("expiration")),
+			}))
+			if err != nil {
+				return fmt.Errorf("failed to get admin kubeconfig: %w", err)
+			}
+			rawKubeconfig = resp.Msg.Kubeconfig
+
+		case config.AccessLevelViewer:
+			resp, err := c.c.Client.Apiv1().Cluster().GetViewerKubeconfig(ctx, connect.NewRequest(&apiv1.ClusterServiceGetViewerKubeconfigRequest{
+				Uuid:       id,
+				Project:    c.c.GetProject(),
+				Expiration: durationpb.New(viper.GetDuration("expiration")),
+			}))
+			if err != nil {
+				return fmt.Errorf("failed to get viewer kubeconfig: %w", err)
+			}
+			rawKubeconfig = resp.Msg.Kubeconfig
 		}
 
 		// the kubectl client will re-request credentials when the old credentials expire, so
 		// the user won't realize if the expiration is short.
-		creds, err = ec.ExecConfig(id, resp.Msg.GetKubeconfig(), viper.GetDuration("expiration"))
+		creds, err = ec.ExecConfig(id, rawKubeconfig, viper.GetDuration("expiration"))
 		if err != nil {
 			return fmt.Errorf("unable to decode kubeconfig: %w", err)
 		}
