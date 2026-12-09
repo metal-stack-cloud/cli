@@ -143,7 +143,7 @@ func newClusterCmd(c *config.Config) *cobra.Command {
 	execConfigCmd.Flags().String("access-level", config.AccessLevelViewer, `access level for the kubeconfig. One of "admin" or "viewer"`)
 
 	genericcli.Must(execConfigCmd.RegisterFlagCompletionFunc("project", c.Completion.ProjectListCompletion))
-
+	genericcli.Must(execConfigCmd.RegisterFlagCompletionFunc("access-level", cobra.FixedCompletions(config.AccessLevels, cobra.ShellCompDirectiveNoFileComp)))
 	// cluster monitoring
 
 	monitoringCmd := &cobra.Command{
