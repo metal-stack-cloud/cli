@@ -83,20 +83,6 @@ func (c *Config) GetProject() (string, error) {
 		return defaultProject, nil
 	}
 
-	if c.Client != nil {
-		ctx, cancel := c.NewRequestContext()
-		defer cancel()
-
-		user, err := c.Client.Apiv1().User().Get(ctx, connect.NewRequest(&apiv1.UserServiceGetRequest{}))
-		if err != nil {
-			return "", fmt.Errorf("unable to derive user from token: %w", err)
-		}
-
-		if user.Msg.User.DefaultProject != nil {
-			return user.Msg.User.DefaultProject.Uuid, nil
-		}
-	}
-
 	return "", fmt.Errorf("unable to find associated project, please specify --project or configure a default project in your config")
 }
 
