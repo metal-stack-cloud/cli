@@ -62,9 +62,14 @@ func (c *snapshot) Delete(id string) (*apiv1.Snapshot, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.SnapshotServiceDeleteRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Snapshot().Delete(ctx, connect.NewRequest(req))
@@ -79,9 +84,14 @@ func (c *snapshot) Get(id string) (*apiv1.Snapshot, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.SnapshotServiceGetRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Snapshot().Get(ctx, connect.NewRequest(req))
@@ -96,8 +106,13 @@ func (c *snapshot) List() ([]*apiv1.Snapshot, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.SnapshotServiceListRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 	if viper.IsSet("uuid") {
 		req.Uuid = new(viper.GetString("uuid"))

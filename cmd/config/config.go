@@ -72,11 +72,18 @@ func ConfigPath() (string, error) {
 	return path.Join(dir, "config.yaml"), nil
 }
 
-func (c *Config) GetProject() string {
+func (c *Config) GetProject() (string, error) {
 	if viper.IsSet("project") {
-		return viper.GetString("project")
+		return viper.GetString("project"), nil
 	}
-	return c.Context.DefaultProject
+
+	defaultProject := c.Context.DefaultProject
+
+	if defaultProject != "" {
+		return defaultProject, nil
+	}
+
+	return "", fmt.Errorf("unable to find associated project, please specify --project or configure a default project in your config")
 }
 
 func (c *Config) GetTenant() (string, error) {
@@ -84,12 +91,14 @@ func (c *Config) GetTenant() (string, error) {
 		return viper.GetString("tenant"), nil
 	}
 
-	if c.GetProject() != "" {
+	project, err := c.GetProject()
+
+	if err == nil {
 		ctx, cancel := c.NewRequestContext()
 		defer cancel()
 
 		projectResp, err := c.Client.Apiv1().Project().Get(ctx, connect.NewRequest(&apiv1.ProjectServiceGetRequest{
-			Project: c.GetProject(),
+			Project: project,
 		}))
 		if err != nil {
 			return "", fmt.Errorf("unable to derive tenant from project: %w", err)

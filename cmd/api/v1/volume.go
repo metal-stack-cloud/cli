@@ -104,9 +104,14 @@ func (c *volume) Delete(id string) (*apiv1.Volume, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.VolumeServiceDeleteRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Volume().Delete(ctx, connect.NewRequest(req))
@@ -121,9 +126,14 @@ func (c *volume) Get(id string) (*apiv1.Volume, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.VolumeServiceGetRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Volume().Get(ctx, connect.NewRequest(req))
@@ -138,8 +148,13 @@ func (c *volume) List() ([]*apiv1.Volume, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.VolumeServiceListRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	if viper.IsSet("uuid") {
@@ -291,9 +306,14 @@ func (v *volume) updateFromCLI(args []string) (*apiv1.VolumeServiceUpdateRequest
 		})
 	}
 
+	project, err := v.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	return &apiv1.VolumeServiceUpdateRequest{
 		Uuid:    uuid,
-		Project: v.c.GetProject(),
+		Project: project,
 		Labels:  updateLabels,
 	}, nil
 }
