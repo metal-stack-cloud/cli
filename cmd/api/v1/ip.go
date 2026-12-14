@@ -68,8 +68,13 @@ func newIPCmd(c *config.Config) *cobra.Command {
 			genericcli.Must(cmd.RegisterFlagCompletionFunc("project", c.Completion.ProjectListCompletion))
 		},
 		CreateRequestFromCLI: func() (*apiv1.IPServiceAllocateRequest, error) {
+			project, err := c.GetProject()
+			if err != nil {
+				return nil, err
+			}
+
 			return &apiv1.IPServiceAllocateRequest{
-				Project:     c.GetProject(),
+				Project:     project,
 				Name:        viper.GetString("name"),
 				Description: viper.GetString("description"),
 				Tags:        viper.GetStringSlice("tags"),
@@ -130,8 +135,7 @@ func (c *ip) Delete(id string) (*apiv1.IP, error) {
 	defer cancel()
 
 	req := &apiv1.IPServiceDeleteRequest{
-		Project: c.c.GetProject(),
-		Uuid:    id,
+		Uuid: id,
 	}
 
 	if viper.IsSet("file") {
@@ -140,6 +144,12 @@ func (c *ip) Delete(id string) (*apiv1.IP, error) {
 		if err != nil {
 			return nil, err
 		}
+	} else {
+		project, err := c.c.GetProject()
+		if err != nil {
+			return nil, err
+		}
+		req.Project = project
 	}
 
 	resp, err := c.c.Client.Apiv1().IP().Delete(ctx, connect.NewRequest(req))
@@ -154,8 +164,13 @@ func (c *ip) Get(id string) (*apiv1.IP, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	resp, err := c.c.Client.Apiv1().IP().Get(ctx, connect.NewRequest(&apiv1.IPServiceGetRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 		Uuid:    id,
 	}))
 	if err != nil {
@@ -169,8 +184,13 @@ func (c *ip) List() ([]*apiv1.IP, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	resp, err := c.c.Client.Apiv1().IP().List(ctx, connect.NewRequest(&apiv1.IPServiceListRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}))
 	if err != nil {
 		return nil, err

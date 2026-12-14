@@ -335,9 +335,9 @@ func (c *project) generateInvite() error {
 
 	env := pointer.SafeDeref(assetResp.Msg.Environment)
 
-	project := c.c.GetProject()
-	if project == "" {
-		return fmt.Errorf("project is required")
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
 	}
 
 	resp, err := c.c.Client.Apiv1().Project().Invite(ctx, connect.NewRequest(&apiv1.ProjectServiceInviteRequest{
@@ -358,8 +358,13 @@ func (c *project) listInvites() error {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	resp, err := c.c.Client.Apiv1().Project().InvitesList(ctx, connect.NewRequest(&apiv1.ProjectServiceInvitesListRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}))
 	if err != nil {
 		return fmt.Errorf("failed to list invites: %w", err)
@@ -382,8 +387,13 @@ func (c *project) deleteInvite(args []string) error {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	_, err = c.c.Client.Apiv1().Project().InviteDelete(ctx, connect.NewRequest(&apiv1.ProjectServiceInviteDeleteRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 		Secret:  secret,
 	}))
 	if err != nil {
@@ -402,8 +412,13 @@ func (c *project) removeMember(args []string) error {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	_, err = c.c.Client.Apiv1().Project().RemoveMember(ctx, connect.NewRequest(&apiv1.ProjectServiceRemoveMemberRequest{
-		Project:  c.c.GetProject(),
+		Project:  project,
 		MemberId: member,
 	}))
 	if err != nil {
@@ -424,8 +439,13 @@ func (c *project) updateMember(args []string) error {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	resp, err := c.c.Client.Apiv1().Project().UpdateMember(ctx, connect.NewRequest(&apiv1.ProjectServiceUpdateMemberRequest{
-		Project:  c.c.GetProject(),
+		Project:  project,
 		MemberId: member,
 		Role:     apiv1.ProjectRole(apiv1.ProjectRole_value[viper.GetString("role")]),
 	}))
@@ -440,8 +460,13 @@ func (c *project) listMembers() error {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	resp, err := c.c.Client.Apiv1().Project().Get(ctx, connect.NewRequest(&apiv1.ProjectServiceGetRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}))
 	if err != nil {
 		return fmt.Errorf("failed to get project: %w", err)

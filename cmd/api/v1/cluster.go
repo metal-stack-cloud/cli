@@ -223,9 +223,14 @@ func (c *cluster) Create(req *apiv1.ClusterServiceCreateRequest) (*apiv1.Cluster
 }
 
 func (c *cluster) createFromCLI() (*apiv1.ClusterServiceCreateRequest, error) {
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	rq := &apiv1.ClusterServiceCreateRequest{
 		Name:        viper.GetString("name"),
-		Project:     c.c.GetProject(),
+		Project:     project,
 		Partition:   viper.GetString("partition"),
 		Maintenance: &apiv1.Maintenance{},
 	}
@@ -266,8 +271,7 @@ func (c *cluster) Delete(id string) (*apiv1.Cluster, error) {
 	defer cancel()
 
 	req := &apiv1.ClusterServiceDeleteRequest{
-		Uuid:    id,
-		Project: c.c.GetProject(),
+		Uuid: id,
 	}
 
 	if viper.IsSet("file") {
@@ -276,6 +280,12 @@ func (c *cluster) Delete(id string) (*apiv1.Cluster, error) {
 		if err != nil {
 			return nil, err
 		}
+	} else {
+		project, err := c.c.GetProject()
+		if err != nil {
+			return nil, err
+		}
+		req.Project = project
 	}
 
 	if !viper.GetBool("skip-security-prompts") {
@@ -309,9 +319,14 @@ func (c *cluster) Get(id string) (*apiv1.Cluster, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.ClusterServiceGetRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Cluster().Get(ctx, connect.NewRequest(req))
@@ -326,8 +341,13 @@ func (c *cluster) List() ([]*apiv1.Cluster, error) {
 	ctx, cancel := c.c.NewRequestContext()
 	defer cancel()
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return nil, err
+	}
+
 	req := &apiv1.ClusterServiceListRequest{
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Cluster().List(ctx, connect.NewRequest(req))
@@ -563,7 +583,10 @@ func (c *cluster) kubeconfig(args []string) error {
 	}
 
 	expiration := durationpb.New(viper.GetDuration("expiration"))
-	project := c.c.GetProject()
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
 
 	var rawKubeconfig []byte
 	switch accessLevel {
@@ -629,9 +652,14 @@ func (c *cluster) execConfig(args []string) error {
 		_ = ec.Clean(id)
 	}
 	if creds == nil {
+		project, err := c.c.GetProject()
+		if err != nil {
+			return err
+		}
+
 		req := &apiv1.ClusterServiceGetCredentialsRequest{
 			Uuid:       id,
-			Project:    c.c.GetProject(),
+			Project:    project,
 			Expiration: durationpb.New(viper.GetDuration("expiration")),
 		}
 
@@ -677,9 +705,14 @@ func (c *cluster) reconcile(args []string) error {
 		return fmt.Errorf("unsupported operation: %s", op)
 	}
 
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
+
 	req := &apiv1.ClusterServiceOperateRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 		Operate: operation,
 	}
 
@@ -699,10 +732,14 @@ func (c *cluster) status(args []string) error {
 	if err != nil {
 		return err
 	}
+	project, err := c.c.GetProject()
+	if err != nil {
+		return err
+	}
 
 	req := &apiv1.ClusterServiceGetRequest{
 		Uuid:    id,
-		Project: c.c.GetProject(),
+		Project: project,
 	}
 
 	resp, err := c.c.Client.Apiv1().Cluster().Get(ctx, connect.NewRequest(req))

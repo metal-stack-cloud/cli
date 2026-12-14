@@ -254,13 +254,16 @@ func Test_VolumeCmd_SingleResult(t *testing.T) {
 					"volume",
 					"describe",
 					"bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+					"--project",
+					volume1().Project,
 				}
 			},
 			ClientMocks: &apitests.ClientMockFns{
 				Apiv1Mocks: &apitests.Apiv1MockFns{
 					Volume: func(m *mock.Mock) {
 						m.On("Get", mock.Anything, connect.NewRequest(&apiv1.VolumeServiceGetRequest{
-							Uuid: "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Uuid:    "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Project: volume1().Project,
 						})).Return(&connect.Response[apiv1.VolumeServiceGetResponse]{Msg: &apiv1.VolumeServiceGetResponse{
 							Volume: volume1(),
 						},
@@ -293,13 +296,16 @@ bd0f32e2-eabf-4eb7-a0db-25fc993c3678  volume1  1.0 KiB  42 B   0         cluster
 					"volume",
 					"describe",
 					"0372d029-1077-4e9b-b303-7d64ad5496fd",
+					"--project",
+					volume2().Project,
 				}
 			},
 			ClientMocks: &apitests.ClientMockFns{
 				Apiv1Mocks: &apitests.Apiv1MockFns{
 					Volume: func(m *mock.Mock) {
 						m.On("Get", mock.Anything, connect.NewRequest(&apiv1.VolumeServiceGetRequest{
-							Uuid: "0372d029-1077-4e9b-b303-7d64ad5496fd",
+							Uuid:    "0372d029-1077-4e9b-b303-7d64ad5496fd",
+							Project: volume2().Project,
 						})).Return(&connect.Response[apiv1.VolumeServiceGetResponse]{Msg: &apiv1.VolumeServiceGetResponse{
 							Volume: volume2(),
 						},
@@ -332,13 +338,16 @@ ID                                    NAME     SIZE     USAGE  REPLICAS  CLUSTER
 					"volume",
 					"delete",
 					"bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+					"--project",
+					volume1().Project,
 				}
 			},
 			ClientMocks: &apitests.ClientMockFns{
 				Apiv1Mocks: &apitests.Apiv1MockFns{
 					Volume: func(m *mock.Mock) {
 						m.On("Delete", mock.Anything, connect.NewRequest(&apiv1.VolumeServiceDeleteRequest{
-							Uuid: "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Uuid:    "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Project: volume1().Project,
 						})).Return(&connect.Response[apiv1.VolumeServiceDeleteResponse]{Msg: &apiv1.VolumeServiceDeleteResponse{
 							Volume: volume1(),
 						},
@@ -371,6 +380,8 @@ bd0f32e2-eabf-4eb7-a0db-25fc993c3678  volume1  1.0 KiB  42 B   0         cluster
 					"volume",
 					"update",
 					"bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+					"--project",
+					volume1().Project,
 					"--add-label",
 					"hello=world",
 					"--remove-label",
@@ -381,7 +392,8 @@ bd0f32e2-eabf-4eb7-a0db-25fc993c3678  volume1  1.0 KiB  42 B   0         cluster
 				Apiv1Mocks: &apitests.Apiv1MockFns{
 					Volume: func(m *mock.Mock) {
 						m.On("Update", mock.Anything, connect.NewRequest(&apiv1.VolumeServiceUpdateRequest{
-							Uuid: "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Uuid:    "bd0f32e2-eabf-4eb7-a0db-25fc993c3678",
+							Project: volume1().Project,
 							Labels: &apiv1.UpdateVolumeLabels{
 								Update: []*apiv1.VolumeLabel{
 									{Key: "hello", Value: "world"},

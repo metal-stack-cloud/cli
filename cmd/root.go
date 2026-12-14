@@ -126,11 +126,12 @@ func initConfigWithViperCtx(c *config.Config) error {
 	}
 
 	mc := newApiClient(c.GetApiURL(), c.GetToken())
+	project, _ := c.GetProject()
 
 	c.Client = mc
 	c.Completion.Client = mc
 	c.Completion.Ctx = context.Background()
-	c.Completion.Project = c.GetProject()
+	c.Completion.Project = project
 
 	return nil
 }
