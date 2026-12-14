@@ -41,21 +41,21 @@ func Test_AuditCmd_Describe(t *testing.T) {
 			}),
 			WantObject: testresources.AuditTrace1(),
 			WantTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                CODE  
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                CODE  
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
 				`),
 			WantWideTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                SOURCE - IP  CODE  BODY        
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                SOURCE - IP  CODE  BODY        
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
 				`),
 			Template: new(`{{ date "02/01/2006" .timestamp }} {{ .uuid }}`),
 			WantTemplate: new(`
 01/01/2000 c40ad996-e1fd-4511-a7bf-418219cb8d91
 				`),
 			WantMarkdown: new(`
-            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | METHOD    | PHASE               | CODE |
-            |---------------------|--------------------------------------|-------------|--------------------------------------|-----------|---------------------|------|
-            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
+            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | TENANT      | METHOD    | PHASE               | CODE |
+            |---------------------|--------------------------------------|-------------|--------------------------------------|-------------|-----------|---------------------|------|
+            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | metal-stack | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
 			`),
 		},
 	}
@@ -86,21 +86,21 @@ func Test_AuditCmd_List(t *testing.T) {
 				},
 			}),
 			WantTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                CODE  
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                CODE  
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
 				`),
 			WantWideTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                SOURCE - IP  CODE  BODY        
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                SOURCE - IP  CODE  BODY        
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
 				`),
 			Template: new(`{{ date "02/01/2006" .timestamp }} {{ .uuid }}`),
 			WantTemplate: new(`
 01/01/2000 c40ad996-e1fd-4511-a7bf-418219cb8d91
 				`),
 			WantMarkdown: new(`
-            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | METHOD    | PHASE               | CODE |
-            |---------------------|--------------------------------------|-------------|--------------------------------------|-----------|---------------------|------|
-            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
+            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | TENANT      | METHOD    | PHASE               | CODE |
+            |---------------------|--------------------------------------|-------------|--------------------------------------|-------------|-----------|---------------------|------|
+            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | metal-stack | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
 			`),
 		},
 		{
@@ -148,23 +148,23 @@ func Test_AuditCmd_List(t *testing.T) {
 				},
 			}),
 			WantTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                CODE  
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                CODE  
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
 				`),
 			WantWideTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                SOURCE - IP  CODE  BODY          
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {             
-                                                                                                                                                                                 "a": "b"  
-                                                                                                                                                                             }
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                SOURCE - IP  CODE  BODY          
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {             
+                                                                                                                                                                                              "a": "b"  
+                                                                                                                                                                                          }
 				`),
 			Template: new(`{{ date "02/01/2006" .timestamp }} {{ .uuid }}`),
 			WantTemplate: new(`
 01/01/2000 c40ad996-e1fd-4511-a7bf-418219cb8d91
 				`),
 			WantMarkdown: new(`
-            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | METHOD    | PHASE               | CODE |
-            |---------------------|--------------------------------------|-------------|--------------------------------------|-----------|---------------------|------|
-            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
+            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | TENANT      | METHOD    | PHASE               | CODE |
+            |---------------------|--------------------------------------|-------------|--------------------------------------|-------------|-----------|---------------------|------|
+            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | metal-stack | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
 			`),
 		},
 	}

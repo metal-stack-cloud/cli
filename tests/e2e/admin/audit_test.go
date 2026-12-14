@@ -34,21 +34,21 @@ func Test_AdminAuditCmd_Describe(t *testing.T) {
 			}),
 			WantObject: testresources.AuditTrace1(),
 			WantTable: new(`
-         	TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                CODE  
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                CODE  
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  OK
 				`),
 			WantWideTable: new(`
-            TIME                 REQUEST - ID                          USER         PROJECT                               METHOD     PHASE                SOURCE - IP  CODE  BODY        
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
+            TIME                 REQUEST - ID                          USER         PROJECT                               TENANT       METHOD     PHASE                SOURCE - IP  CODE  BODY        
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack  c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack  /apiv1/ip  AUDIT_PHASE_REQUEST  192.168.2.1  OK    {"a": "b"}
 				`),
 			Template: new(`{{ date "02/01/2006" .timestamp }} {{ .uuid }}`),
 			WantTemplate: new(`
 01/01/2000 c40ad996-e1fd-4511-a7bf-418219cb8d91
 				`),
 			WantMarkdown: new(`
-            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | METHOD    | PHASE               | CODE |
-            |---------------------|--------------------------------------|-------------|--------------------------------------|-----------|---------------------|------|
-            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
+            | TIME                | REQUEST - ID                         | USER        | PROJECT                              | TENANT      | METHOD    | PHASE               | CODE |
+            |---------------------|--------------------------------------|-------------|--------------------------------------|-------------|-----------|---------------------|------|
+            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack | c40ad996-e1fd-4511-a7bf-418219cb8d95 | metal-stack | /apiv1/ip | AUDIT_PHASE_REQUEST | OK   |
 			`),
 		},
 	}
@@ -61,7 +61,7 @@ func Test_AdminAuditCmd_List(t *testing.T) {
 	tests := []*e2e.Test[adminv1.AuditServiceListResponse, []*apiv1.AuditTrace]{
 		{
 			Name:    "list",
-			CmdArgs: []string{"admin", "audit", "list", "--tenant", testresources.AuditTrace1().Tenant},
+			CmdArgs: []string{"admin", "audit", "list"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientMocks: &apitests.ClientMockFns{
 					Adminv1Mocks: &apitests.Adminv1MockFns{
@@ -78,14 +78,14 @@ func Test_AdminAuditCmd_List(t *testing.T) {
 				},
 			}),
 			WantTable: new(`
-            TIME                 REQUEST - ID                          USER           PROJECT                               METHOD          PHASE                 CODE      
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack    c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip       AUDIT_PHASE_REQUEST   OK        
-            2000-01-01 00:00:00  b5817ef7-980a-41ef-9ed3-741a143870b0  x-cellent.com  c40ad996-e1fd-4511-a7bf-418219cb8d67  /apiv1/cluster  AUDIT_PHASE_RESPONSE  NotFound
+            TIME                 REQUEST - ID                          USER           PROJECT                               TENANT         METHOD          PHASE                 CODE      
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack    c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack    /apiv1/ip       AUDIT_PHASE_REQUEST   OK        
+            2000-01-01 00:00:00  b5817ef7-980a-41ef-9ed3-741a143870b0  x-cellent.com  c40ad996-e1fd-4511-a7bf-418219cb8d67  x-cellent.com  /apiv1/cluster  AUDIT_PHASE_RESPONSE  NotFound
 				`),
 			WantWideTable: new(`
-            TIME                 REQUEST - ID                          USER           PROJECT                               METHOD          PHASE                 SOURCE - IP  CODE      BODY        
-            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack    c40ad996-e1fd-4511-a7bf-418219cb8d95  /apiv1/ip       AUDIT_PHASE_REQUEST   192.168.2.1  OK        {"a": "b"}  
-            2000-01-01 00:00:00  b5817ef7-980a-41ef-9ed3-741a143870b0  x-cellent.com  c40ad996-e1fd-4511-a7bf-418219cb8d67  /apiv1/cluster  AUDIT_PHASE_RESPONSE  192.168.2.3  NotFound  {"c": "d"}
+            TIME                 REQUEST - ID                          USER           PROJECT                               TENANT         METHOD          PHASE                 SOURCE - IP  CODE      BODY        
+            2000-01-01 00:00:00  c40ad996-e1fd-4511-a7bf-418219cb8d91  metal-stack    c40ad996-e1fd-4511-a7bf-418219cb8d95  metal-stack    /apiv1/ip       AUDIT_PHASE_REQUEST   192.168.2.1  OK        {"a": "b"}  
+            2000-01-01 00:00:00  b5817ef7-980a-41ef-9ed3-741a143870b0  x-cellent.com  c40ad996-e1fd-4511-a7bf-418219cb8d67  x-cellent.com  /apiv1/cluster  AUDIT_PHASE_RESPONSE  192.168.2.3  NotFound  {"c": "d"}
 				`),
 			Template: new(`{{ date "02/01/2006" .timestamp }} {{ .uuid }}`),
 			WantTemplate: new(`
@@ -93,10 +93,10 @@ func Test_AdminAuditCmd_List(t *testing.T) {
 01/01/2000 b5817ef7-980a-41ef-9ed3-741a143870b0
 				`),
 			WantMarkdown: new(`
-            | TIME                | REQUEST - ID                         | USER          | PROJECT                              | METHOD         | PHASE                | CODE     |
-            |---------------------|--------------------------------------|---------------|--------------------------------------|----------------|----------------------|----------|
-            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack   | c40ad996-e1fd-4511-a7bf-418219cb8d95 | /apiv1/ip      | AUDIT_PHASE_REQUEST  | OK       |
-            | 2000-01-01 00:00:00 | b5817ef7-980a-41ef-9ed3-741a143870b0 | x-cellent.com | c40ad996-e1fd-4511-a7bf-418219cb8d67 | /apiv1/cluster | AUDIT_PHASE_RESPONSE | NotFound |
+            | TIME                | REQUEST - ID                         | USER          | PROJECT                              | TENANT        | METHOD         | PHASE                | CODE     |
+            |---------------------|--------------------------------------|---------------|--------------------------------------|---------------|----------------|----------------------|----------|
+            | 2000-01-01 00:00:00 | c40ad996-e1fd-4511-a7bf-418219cb8d91 | metal-stack   | c40ad996-e1fd-4511-a7bf-418219cb8d95 | metal-stack   | /apiv1/ip      | AUDIT_PHASE_REQUEST  | OK       |
+            | 2000-01-01 00:00:00 | b5817ef7-980a-41ef-9ed3-741a143870b0 | x-cellent.com | c40ad996-e1fd-4511-a7bf-418219cb8d67 | x-cellent.com | /apiv1/cluster | AUDIT_PHASE_RESPONSE | NotFound |
 			`),
 		},
 	}
